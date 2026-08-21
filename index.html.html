@@ -649,6 +649,11 @@
         .psych-only { display: none; }
         body[data-specialty="Psicólogo/a"] .psych-only { display: block; }
         body[data-specialty="Psicólogo/a"] .not-psych { display: none; }
+
+        .matron-only { display: none; }
+        body[data-specialty="Matrón/a"] .matron-only { display: block; }
+        body[data-specialty="Matrón/a"] .matron-only.form-grid { display: grid; }
+        body[data-specialty="Matrón/a"] .not-matron { display: none; }
         
         /* Ensure inputs in hidden containers don't break layout or validation (though 'display:none' handles it) */
 
@@ -762,6 +767,11 @@
                                 <span>Psicólogo/a</span>
                                 <div class="specialty-desc">Salud mental y bienestar</div>
                             </div>
+                            <div class="specialty-card" data-value="Matrón/a">
+                                <i class="fas fa-baby"></i>
+                                <span>Matrón/a</span>
+                                <div class="specialty-desc">Salud sexual y reproductiva</div>
+                            </div>
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary" style="width:100%; padding:15px; font-size:1.1rem; margin-top:10px;">Comenzar</button>
@@ -805,7 +815,7 @@
             </div>
 
             <div class="glass-card" style="text-align:center;">
-                <div>📝 Sesiones</div>
+                <div id="dashboardSessionsLabel">📝 Sesiones</div>
                 <h2 id="totalSessions">0</h2>
             </div>
 
@@ -845,8 +855,8 @@
             <!-- Tabs -->
             <div class="tabs">
                 <button class="tab-btn active" onclick="switchTab('clinical')">🩺 Ficha Clínica</button>
-                <button class="tab-btn" onclick="switchTab('objectives')">🎯 Objetivos</button>
-                <button class="tab-btn" onclick="switchTab('sessions')">📝 Sesiones</button>
+                <button id="tabBtnObjectives" class="tab-btn" onclick="switchTab('objectives')">🎯 Objetivos</button>
+                <button id="tabBtnSessions" class="tab-btn" onclick="switchTab('sessions')">📝 Sesiones</button>
                 <button class="tab-btn" onclick="switchTab('agenda')">📅 Agenda</button>
                 <button class="tab-btn" onclick="switchTab('agenda-global')">📅 Agenda Global</button>
                 <button class="tab-btn" onclick="switchTab('whatsapp')">💬 WhatsApp</button>
@@ -861,18 +871,153 @@
                         <h4 class="block-title">🩺 Ficha clínica</h4>
                         
                         <!-- Campos Generales (No Psicología) -->
-                        <div class="not-psych">
+                        <div class="not-psych not-matron">
                             <h4 class="block-title">🧠 Diagnóstico</h4>
                             <div class="form-group field">
                                 <label>Diagnóstico</label>
                                 <i class="fas fa-stethoscope input-icon"></i>
                                 <textarea id="pDiagnosis" rows="3" class="with-icon"></textarea>
                             </div>
+                        </div>
+
+                        <!-- Campos Exclusivos Matronería -->
+                        <div class="matron-only">
+                            <h4 class="block-title">💬 Motivo de consulta</h4>
+                            <div class="form-group field">
+                                <label>Motivo de consulta</label>
+                                <i class="fas fa-comment-medical input-icon"></i>
+                                <textarea id="matReason" rows="3" class="with-icon" placeholder="Razón principal de la consulta..."></textarea>
+                            </div>
+
+                            <h4 class="block-title">🌸 Antecedentes gineco-obstétricos</h4>
+                            <div class="form-grid">
+                                <div class="form-group field">
+                                    <label>Menarquia (edad)</label>
+                                    <i class="fas fa-seedling input-icon"></i>
+                                    <input type="number" id="matMenarche" min="6" max="25" class="with-icon">
+                                </div>
+                                <div class="form-group field">
+                                    <label>Ciclo menstrual</label>
+                                    <i class="fas fa-rotate input-icon"></i>
+                                    <select id="matCycle" class="with-icon">
+                                        <option value="">Seleccione...</option>
+                                        <option value="regular">Regular</option>
+                                        <option value="irregular">Irregular</option>
+                                        <option value="amenorrea">Amenorrea</option>
+                                        <option value="menopausia">Menopausia</option>
+                                    </select>
+                                </div>
+                                <div class="form-group field">
+                                    <label>FUR (última regla)</label>
+                                    <i class="fas fa-calendar-day input-icon"></i>
+                                    <input type="date" id="matFUR" class="with-icon">
+                                </div>
+                                <div class="form-group field">
+                                    <label>Inicio actividad sexual (edad)</label>
+                                    <i class="fas fa-heart input-icon"></i>
+                                    <input type="number" id="matIVSA" min="8" max="70" class="with-icon">
+                                </div>
+                            </div>
+
+                            <h4 class="block-title">🤰 Fórmula obstétrica</h4>
+                            <div class="form-grid">
+                                <div class="form-group field">
+                                    <label>Gestas</label>
+                                    <i class="fas fa-hashtag input-icon"></i>
+                                    <input type="number" id="matGestas" min="0" class="with-icon">
+                                </div>
+                                <div class="form-group field">
+                                    <label>Partos vaginales</label>
+                                    <i class="fas fa-baby input-icon"></i>
+                                    <input type="number" id="matPartos" min="0" class="with-icon">
+                                </div>
+                                <div class="form-group field">
+                                    <label>Cesáreas</label>
+                                    <i class="fas fa-user-doctor input-icon"></i>
+                                    <input type="number" id="matCesareas" min="0" class="with-icon">
+                                </div>
+                                <div class="form-group field">
+                                    <label>Abortos</label>
+                                    <i class="fas fa-notes-medical input-icon"></i>
+                                    <input type="number" id="matAbortos" min="0" class="with-icon">
+                                </div>
+                            </div>
+
+                            <h4 class="block-title">💊 Regulación de fertilidad y tamizajes</h4>
+                            <div class="form-grid">
+                                <div class="form-group field">
+                                    <label>Método anticonceptivo actual</label>
+                                    <i class="fas fa-pills input-icon"></i>
+                                    <select id="matMAC" class="with-icon">
+                                        <option value="">Seleccione...</option>
+                                        <option value="ninguno">Ninguno</option>
+                                        <option value="aco">ACO (oral combinado)</option>
+                                        <option value="progestageno">Progestágeno solo</option>
+                                        <option value="inyectable">Inyectable</option>
+                                        <option value="implante">Implante subdérmico</option>
+                                        <option value="diu_cobre">DIU de cobre</option>
+                                        <option value="diu_hormonal">DIU hormonal</option>
+                                        <option value="preservativo">Preservativo</option>
+                                        <option value="esterilizacion">Esterilización quirúrgica</option>
+                                        <option value="otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="form-group field">
+                                    <label>Fecha último PAP</label>
+                                    <i class="fas fa-vials input-icon"></i>
+                                    <input type="date" id="matPapDate" class="with-icon">
+                                </div>
+                                <div class="form-group field">
+                                    <label>Resultado PAP</label>
+                                    <i class="fas fa-file-medical input-icon"></i>
+                                    <input type="text" id="matPapResult" class="with-icon" placeholder="Normal / Alterado (detalle)">
+                                </div>
+                                <div class="form-group field">
+                                    <label>Fecha última mamografía</label>
+                                    <i class="fas fa-x-ray input-icon"></i>
+                                    <input type="date" id="matMammoDate" class="with-icon">
+                                </div>
+                                <div class="form-group field">
+                                    <label>Resultado mamografía</label>
+                                    <i class="fas fa-file-waveform input-icon"></i>
+                                    <input type="text" id="matMammoResult" class="with-icon" placeholder="BI-RADS / observaciones">
+                                </div>
+                            </div>
+
+                            <h4 class="block-title">🤱 Embarazo actual</h4>
+                            <div class="form-grid">
+                                <div class="form-group field">
+                                    <label>¿Cursa embarazo?</label>
+                                    <i class="fas fa-person-pregnant input-icon"></i>
+                                    <select id="matPregnant" class="with-icon">
+                                        <option value="no">No</option>
+                                        <option value="si">Sí</option>
+                                    </select>
+                                </div>
+                                <div class="form-group field">
+                                    <label>FPP (fecha probable de parto)</label>
+                                    <i class="fas fa-calendar-check input-icon"></i>
+                                    <input type="date" id="matFPP" class="with-icon">
+                                    <div id="matEGInfo" style="font-size:0.85rem; color:var(--text-light); margin-top:5px;"></div>
+                                </div>
+                                <div class="form-group field">
+                                    <label>Riesgo obstétrico</label>
+                                    <i class="fas fa-triangle-exclamation input-icon"></i>
+                                    <select id="matRisk" class="with-icon">
+                                        <option value="">Seleccione...</option>
+                                        <option value="bajo">Bajo riesgo</option>
+                                        <option value="alto">Alto riesgo</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="not-psych">
                             <h4 class="block-title">📌 Antecedentes relevantes</h4>
                             <div class="form-group field">
                                 <label>Antecedentes Relevantes</label>
                                 <i class="fas fa-notes-medical input-icon"></i>
-                                <textarea id="pBackground" rows="3" class="with-icon"></textarea>
+                                <textarea id="pBackground" rows="3" class="with-icon" placeholder="Mórbidos, quirúrgicos, familiares, alergias, fármacos y hábitos..."></textarea>
                             </div>
                         </div>
 
@@ -956,7 +1101,7 @@
 
             <!-- Tab Content: Sessions -->
             <div id="tab-sessions" class="tab-pane">
-                <h3 class="section-title">📝 Registro de Sesiones</h3>
+                <h3 class="section-title" id="sessionsTitle">📝 Registro de Sesiones</h3>
                 <div class="form-visual">
                     <form id="sessionForm">
                         <h4 class="block-title">🧾 Registro de sesión</h4>
@@ -967,12 +1112,12 @@
                                 <input type="date" id="sessDate" required class="with-icon">
                             </div>
                             <div class="form-group field">
-                                <label>N° Sesión</label>
+                                <label id="labelSessNumber">N° Sesión</label>
                                 <i class="fas fa-list-ol input-icon"></i>
                                 <input type="number" id="sessNumber" required class="with-icon">
                             </div>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group not-matron">
                             <label>🙂 Ánimo Inicial</label>
                             <div class="mood-selector" id="startMood">
                                 <div class="mood-option" data-value="Energía Alta"><i class="fas fa-bolt mood-icon" style="color:#fdcb6e"></i><span>Energía Alta</span></div>
@@ -1031,10 +1176,117 @@
                             </div>
                         </div>
 
-                        <div class="not-psych form-group field">
+                        <div class="not-psych not-matron form-group field">
                             <label>✍️ Trabajo Realizado</label>
                             <i class="fas fa-pencil input-icon"></i>
                             <textarea id="sessWork" class="with-icon"></textarea>
+                        </div>
+
+                        <!-- Campos Exclusivos Matronería -->
+                        <div class="matron-only">
+                            <div class="form-grid">
+                                <div class="form-group field">
+                                    <label>🩺 Tipo de atención</label>
+                                    <i class="fas fa-clipboard-list input-icon"></i>
+                                    <select id="matSessType" class="with-icon">
+                                        <option value="">Seleccione...</option>
+                                        <option value="ingreso_prenatal">Ingreso prenatal</option>
+                                        <option value="control_prenatal">Control prenatal</option>
+                                        <option value="control_ginecologico">Control ginecológico</option>
+                                        <option value="control_mac">Control de regulación de fertilidad (MAC)</option>
+                                        <option value="control_climaterio">Control de climaterio</option>
+                                        <option value="control_puerperio">Control de puerperio / binomio</option>
+                                        <option value="toma_pap">Toma de PAP</option>
+                                        <option value="consejeria">Consejería en salud sexual y reproductiva</option>
+                                        <option value="otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="form-group field">
+                                    <label>📅 Edad gestacional (sem+días)</label>
+                                    <i class="fas fa-hourglass-half input-icon"></i>
+                                    <input type="text" id="matSessEG" class="with-icon" placeholder="Ej: 32+4">
+                                </div>
+                            </div>
+
+                            <h4 class="block-title">🩻 Examen y signos</h4>
+                            <div class="form-grid">
+                                <div class="form-group field">
+                                    <label>⚖️ Peso (kg)</label>
+                                    <i class="fas fa-weight-scale input-icon"></i>
+                                    <input type="number" step="0.1" id="matSessWeight" class="with-icon">
+                                </div>
+                                <div class="form-group field">
+                                    <label>🫀 Presión arterial</label>
+                                    <i class="fas fa-heart-pulse input-icon"></i>
+                                    <input type="text" id="matSessBP" class="with-icon" placeholder="Ej: 110/70">
+                                </div>
+                                <div class="form-group field">
+                                    <label>📏 Altura uterina (cm)</label>
+                                    <i class="fas fa-ruler-vertical input-icon"></i>
+                                    <input type="number" step="0.5" id="matSessAU" class="with-icon">
+                                </div>
+                                <div class="form-group field">
+                                    <label>💓 LCF (lpm)</label>
+                                    <i class="fas fa-stethoscope input-icon"></i>
+                                    <input type="number" id="matSessLCF" class="with-icon">
+                                </div>
+                                <div class="form-group field">
+                                    <label>🤰 Movimientos fetales</label>
+                                    <i class="fas fa-child-reaching input-icon"></i>
+                                    <select id="matSessMAF" class="with-icon">
+                                        <option value="">Seleccione...</option>
+                                        <option value="presentes">Presentes</option>
+                                        <option value="disminuidos">Disminuidos</option>
+                                        <option value="ausentes">Ausentes</option>
+                                        <option value="no_aplica">No aplica</option>
+                                    </select>
+                                </div>
+                                <div class="form-group field">
+                                    <label>🔄 Presentación fetal</label>
+                                    <i class="fas fa-arrows-up-down input-icon"></i>
+                                    <select id="matSessPresentation" class="with-icon">
+                                        <option value="">Seleccione...</option>
+                                        <option value="cefalica">Cefálica</option>
+                                        <option value="podalica">Podálica</option>
+                                        <option value="transversa">Transversa</option>
+                                        <option value="no_precisable">No precisable</option>
+                                        <option value="no_aplica">No aplica</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group field">
+                                <label>🔍 Hallazgos del examen físico / gineco-mamario</label>
+                                <i class="fas fa-magnifying-glass input-icon"></i>
+                                <textarea id="matSessFindings" rows="3" class="with-icon" placeholder="Examen físico general, gineco-mamario, obstétrico..."></textarea>
+                            </div>
+                            <div class="form-group field">
+                                <label>🧪 Exámenes solicitados / resultados</label>
+                                <i class="fas fa-vials input-icon"></i>
+                                <textarea id="matSessLabs" rows="2" class="with-icon" placeholder="Laboratorio, ecografías, PAP..."></textarea>
+                            </div>
+                            <div class="form-group field">
+                                <label>📝 Indicaciones y tratamiento</label>
+                                <i class="fas fa-prescription input-icon"></i>
+                                <textarea id="matSessIndications" rows="2" class="with-icon" placeholder="Suplementación, fármacos, MAC indicado..."></textarea>
+                            </div>
+                            <div class="form-group field">
+                                <label>🎓 Educación entregada</label>
+                                <i class="fas fa-book-open input-icon"></i>
+                                <textarea id="matSessEducation" rows="2" class="with-icon" placeholder="Signos de alarma, lactancia, autocuidado..."></textarea>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group field">
+                                    <label>➡️ Derivación</label>
+                                    <i class="fas fa-share-nodes input-icon"></i>
+                                    <input type="text" id="matSessReferral" class="with-icon" placeholder="Ej: alto riesgo obstétrico, médico, nutrición">
+                                </div>
+                                <div class="form-group field">
+                                    <label>📆 Próximo control</label>
+                                    <i class="fas fa-calendar-plus input-icon"></i>
+                                    <input type="date" id="matSessNextControl" class="with-icon">
+                                </div>
+                            </div>
                         </div>
 
                         <div class="psych-only form-group field">
@@ -1043,7 +1295,7 @@
                             <textarea id="psychSessionNote" rows="6" class="with-icon" placeholder="Desarrollo de la sesión, intervenciones, observaciones..."></textarea>
                         </div>
                         
-                        <div class="form-grid">
+                        <div class="form-grid not-matron">
                             <div class="form-group field">
                                 <label>⭐ Logros / Avances</label>
                                 <i class="fas fa-trophy input-icon"></i>
@@ -1056,7 +1308,7 @@
                             </div>
                         </div>
                         
-                        <div class="not-psych form-group field">
+                        <div class="not-psych not-matron form-group field">
                             <label>🏠 Actividades para la casa</label>
                             <i class="fas fa-home input-icon"></i>
                             <textarea id="sessHomework" class="with-icon"></textarea>
@@ -1075,7 +1327,7 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
+                        <div class="form-group not-matron">
                             <label>🧘 Ánimo Final</label>
                             <div class="mood-selector" id="endMood">
                                 <div class="mood-option" data-value="Energía Alta"><i class="fas fa-bolt mood-icon" style="color:#fdcb6e"></i><span>Energía Alta</span></div>
@@ -1085,7 +1337,7 @@
                             </div>
                             <input type="hidden" id="inputEndMood">
                         </div>
-                        <button type="submit" class="btn btn-primary" style="width:100%">💾 Registrar Sesión</button>
+                        <button type="submit" id="btnSubmitSession" class="btn btn-primary" style="width:100%">💾 Registrar Sesión</button>
                     </form>
                     <div class="illustration-card">
                         <i class="fas fa-calendar-check big-icon"></i>
@@ -1134,7 +1386,7 @@
                 <h3 class="section-title">💬 Generador de Mensajes</h3>
                 <h4 class="block-title">💬 WhatsApp</h4>
                 <div class="form-group">
-                    <label>📝 Seleccionar Sesión para Reporte</label>
+                    <label id="labelWhatsappSelect">📝 Seleccionar Sesión para Reporte</label>
                     <select id="whatsappSessionSelect"></select>
                 </div>
                 <div class="form-group">
@@ -1251,6 +1503,78 @@
         };
         let currentPatientId = null;
 
+        const MATRON_SPECIALTY = 'Matrón/a';
+        const MATRON_CLINICAL_FIELDS = [
+            'matReason','matMenarche','matCycle','matFUR','matIVSA',
+            'matGestas','matPartos','matCesareas','matAbortos',
+            'matMAC','matPapDate','matPapResult','matMammoDate','matMammoResult',
+            'matPregnant','matFPP','matRisk'
+        ];
+        const MATRON_SESSION_FIELDS = [
+            'matSessType','matSessEG','matSessWeight','matSessBP','matSessAU','matSessLCF',
+            'matSessMAF','matSessPresentation','matSessFindings','matSessLabs',
+            'matSessIndications','matSessEducation','matSessReferral','matSessNextControl'
+        ];
+        const MATRON_SESSION_TYPES = {
+            ingreso_prenatal: 'Ingreso prenatal',
+            control_prenatal: 'Control prenatal',
+            control_ginecologico: 'Control ginecológico',
+            control_mac: 'Control de regulación de fertilidad (MAC)',
+            control_climaterio: 'Control de climaterio',
+            control_puerperio: 'Control de puerperio / binomio',
+            toma_pap: 'Toma de PAP',
+            consejeria: 'Consejería en salud sexual y reproductiva',
+            otro: 'Otro'
+        };
+
+        function isMatron() {
+            return appData.config.specialty === MATRON_SPECIALTY;
+        }
+
+        function sessionTypeLabel(value) {
+            return MATRON_SESSION_TYPES[value] || 'Atención';
+        }
+
+        // Naegele: FUR + 280 días
+        function estimateFPP(furString) {
+            if(!furString) return '';
+            const fur = parseYMD(furString);
+            if(isNaN(fur) || fur.getFullYear() < 1900) return '';
+            fur.setDate(fur.getDate() + 280);
+            return `${fur.getFullYear()}-${String(fur.getMonth()+1).padStart(2,'0')}-${String(fur.getDate()).padStart(2,'0')}`;
+        }
+
+        function gestationalAge(furString) {
+            if(!furString) return '';
+            const fur = parseYMD(furString);
+            if(isNaN(fur)) return '';
+            const days = Math.floor((Date.now() - fur.getTime()) / 86400000);
+            if(days < 0 || days > 320) return '';
+            return `${Math.floor(days/7)}+${days%7}`;
+        }
+
+        // Se marca cuando la usuaria escribe la FPP a mano, para no sobrescribirla
+        let matFPPEdited = false;
+
+        function updateGestationalInfo() {
+            const info = document.getElementById('matEGInfo');
+            if(!info) return;
+            const fur = document.getElementById('matFUR').value;
+            const eg = gestationalAge(fur);
+            info.textContent = eg ? `Edad gestacional estimada por FUR: ${eg} semanas` : '';
+        }
+
+        function applySpecialtyLabels() {
+            const matron = isMatron();
+            document.getElementById('tabBtnSessions').textContent = matron ? '🤰 Consultas y Controles' : '📝 Sesiones';
+            document.getElementById('tabBtnObjectives').textContent = matron ? '🎯 Plan de Manejo' : '🎯 Objetivos';
+            document.getElementById('sessionsTitle').textContent = matron ? '🤰 Registro de Consultas y Controles' : '📝 Registro de Sesiones';
+            document.getElementById('labelSessNumber').textContent = matron ? 'N° de control' : 'N° Sesión';
+            document.getElementById('btnSubmitSession').textContent = matron ? '💾 Registrar Atención' : '💾 Registrar Sesión';
+            document.getElementById('labelWhatsappSelect').textContent = matron ? '📝 Seleccionar atención para reporte' : '📝 Seleccionar Sesión para Reporte';
+            document.getElementById('dashboardSessionsLabel').textContent = matron ? '🩺 Atenciones' : '📝 Sesiones';
+        }
+
         // --- Init ---
         document.addEventListener('DOMContentLoaded', () => {
             loadData();
@@ -1261,6 +1585,7 @@
             }
             
             setupEventListeners();
+            applySpecialtyLabels();
             applyTheme(appData.config.theme || 'default');
             applyBackground(appData.config.bgType || 'default');
             const sel = document.getElementById('themeSelect');
@@ -1372,6 +1697,7 @@
                     return;
                 }
                 document.body.dataset.specialty = appData.config.specialty; // Apply specialty immediately
+                applySpecialtyLabels();
                 saveData();
                 document.getElementById('configModal').style.display = 'none';
                 updateHeader();
@@ -1403,7 +1729,25 @@
                     psychReason: '',
                     psychHistory: '',
                     psychDiagnosis: '',
-                    psychApproach: ''
+                    psychApproach: '',
+                    // Matron fields
+                    matReason: '',
+                    matMenarche: '',
+                    matCycle: '',
+                    matFUR: '',
+                    matIVSA: '',
+                    matGestas: '',
+                    matPartos: '',
+                    matCesareas: '',
+                    matAbortos: '',
+                    matMAC: '',
+                    matPapDate: '',
+                    matPapResult: '',
+                    matMammoDate: '',
+                    matMammoResult: '',
+                    matPregnant: 'no',
+                    matFPP: '',
+                    matRisk: ''
                 };
                 appData.patients.push(newP);
                 saveData();
@@ -1430,7 +1774,10 @@
                 p.psychReason = document.getElementById('psychReason').value;
                 p.psychHistory = document.getElementById('psychHistory').value;
                 p.psychDiagnosis = document.getElementById('psychDiagnosis').value;
-                
+
+                // Save Matron Fields
+                MATRON_CLINICAL_FIELDS.forEach(id => { p[id] = document.getElementById(id).value; });
+
                 saveData();
                 showToast('Datos clínicos actualizados', 'success');
             });
@@ -1478,6 +1825,15 @@
                 showToast('Objetivos guardados', 'success');
             });
 
+            document.getElementById('matFPP').addEventListener('input', () => { matFPPEdited = true; });
+
+            document.getElementById('matFUR').addEventListener('change', () => {
+                const fpp = document.getElementById('matFPP');
+                const estimated = estimateFPP(document.getElementById('matFUR').value);
+                if(estimated && !matFPPEdited) fpp.value = estimated;
+                updateGestationalInfo();
+            });
+
             // Mood Selectors
             setupMoodSelector('startMood', 'inputStartMood');
             setupMoodSelector('endMood', 'inputEndMood');
@@ -1507,6 +1863,8 @@
                     psychDuration: document.getElementById('sessPsychDuration').value,
                     psychApproach: document.getElementById('sessPsychApproach').value
                 };
+
+                MATRON_SESSION_FIELDS.forEach(id => { session[id] = document.getElementById(id).value; });
                 
                 p.sessions.push(session);
                 p.sessions.sort((a,b) => new Date(b.date) - new Date(a.date));
@@ -1515,7 +1873,7 @@
                 updateWhatsappSelect(p);
                 document.getElementById('sessionForm').reset();
                 resetMoodSelectors();
-                showToast('Sesión registrada', 'success');
+                showToast(isMatron() ? 'Atención registrada' : 'Sesión registrada', 'success');
             });
 
             // Agenda Submit
@@ -1638,6 +1996,13 @@
                     "Desarrollar herramientas de afrontamiento ante el estrés.",
                     "Mejorar habilidades sociales y vínculos interpersonales.",
                     "Elaborar duelo y resignificar experiencias traumáticas."
+                ],
+                [MATRON_SPECIALTY]: [
+                    "Mantener control prenatal al día según riesgo obstétrico.",
+                    "Asegurar adherencia al método anticonceptivo elegido.",
+                    "Mantener tamizajes vigentes (PAP y mamografía).",
+                    "Reforzar educación en signos de alarma y autocuidado.",
+                    "Promover lactancia materna exclusiva hasta los 6 meses."
                 ]
             };
             return suggestions[spec] || [];
@@ -1697,6 +2062,11 @@
             document.getElementById('psychReason').value = p.psychReason || '';
             document.getElementById('psychHistory').value = p.psychHistory || '';
             document.getElementById('psychDiagnosis').value = p.psychDiagnosis || '';
+
+            // Matron Fill
+            MATRON_CLINICAL_FIELDS.forEach(id => { document.getElementById(id).value = p[id] || ''; });
+            matFPPEdited = !!p.matFPP && p.matFPP !== estimateFPP(p.matFUR);
+            updateGestationalInfo();
 
             // Objectives
             document.getElementById('generalObj').value = p.generalObj || '';
@@ -1794,6 +2164,7 @@
             const container = document.getElementById('sessionsHistory');
             container.innerHTML = '';
             const isPsych = appData.config.specialty === 'Psicólogo/a';
+            const matron = isMatron();
 
             p.sessions.forEach(s => {
                 const card = document.createElement('div');
@@ -1801,12 +2172,29 @@
                 
                 let content = `
                     <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid rgba(0,0,0,0.05); padding-bottom:5px;">
-                        <strong>Sesión #${s.number}</strong>
+                        <strong>${matron ? `${sessionTypeLabel(s.matSessType)} #${s.number}` : `Sesión #${s.number}`}</strong>
                         <span>${new Date(s.date).toLocaleDateString()}</span>
                     </div>
                 `;
 
-                if(isPsych) {
+                if(matron) {
+                    content += `
+                        <div style="font-size:0.85rem; background:rgba(255,255,255,0.4); padding:8px; border-radius:8px; margin-bottom:10px; display:grid; grid-template-columns: 1fr 1fr 1fr; gap:5px;">
+                             <span>📅 EG: ${s.matSessEG || '-'}</span>
+                             <span>⚖️ Peso: ${s.matSessWeight || '-'}</span>
+                             <span>🩸 PA: ${s.matSessBP || '-'}</span>
+                             <span>📏 AU: ${s.matSessAU || '-'}</span>
+                             <span>💓 LCF: ${s.matSessLCF || '-'}</span>
+                             <span>🤰 MF: ${s.matSessMAF || '-'}</span>
+                        </div>
+                        <p><strong>🔍 Hallazgos:</strong> ${s.matSessFindings || 'Sin registro'}</p>
+                        <p><strong>🧪 Exámenes:</strong> ${s.matSessLabs || '-'}</p>
+                        <p><strong>📝 Indicaciones:</strong> ${s.matSessIndications || '-'}</p>
+                        <p><strong>🎓 Educación:</strong> ${s.matSessEducation || '-'}</p>
+                        ${s.matSessReferral ? `<p><strong>➡️ Derivación:</strong> ${s.matSessReferral}</p>` : ''}
+                        <div style="margin-top:10px; color:#d63031; font-weight:500;"><i class="fas fa-calendar-plus"></i> Próximo control: ${s.matSessNextControl ? new Date(s.matSessNextControl).toLocaleDateString() : 'No agendado'}</div>
+                    `;
+                } else if(isPsych) {
                     content += `
                         <div style="font-size:0.85rem; background:rgba(255,255,255,0.4); padding:8px; border-radius:8px; margin-bottom:10px; display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
                              <span>👥 ${s.psychPop || '-'}</span>
@@ -1970,7 +2358,9 @@
             p.sessions.forEach(s => {
                 const opt = document.createElement('option');
                 opt.value = s.id;
-                opt.text = `Sesión #${s.number} (${new Date(s.date).toLocaleDateString()})`;
+                opt.text = isMatron()
+                    ? `${sessionTypeLabel(s.matSessType)} #${s.number} (${new Date(s.date).toLocaleDateString()})`
+                    : `Sesión #${s.number} (${new Date(s.date).toLocaleDateString()})`;
                 sel.appendChild(opt);
             });
         }
@@ -1985,7 +2375,23 @@
             const next = p.agenda[0]; // Simple logic: gets first agenda item (assuming sorted)
 
             // STRICT: NO EMOJIS, UPPERCASE
-            let msg = `HOLA ${p.parent.toUpperCase()}, LE ESCRIBO PARA CONTARLE SOBRE LA SESION DE HOY DE ${p.name.toUpperCase()}.\n\n`;
+            let msg = '';
+            if(isMatron()) {
+                msg += `HOLA ${p.name.toUpperCase()}, LE ESCRIBO PARA RESUMIR SU ATENCION.\n\n`;
+                msg += `FECHA: ${new Date(s.date).toLocaleDateString()}\n`;
+                msg += `ATENCION: ${sessionTypeLabel(s.matSessType).toUpperCase()} N ${s.number}\n\n`;
+                if(s.matSessEG) msg += `EDAD GESTACIONAL: ${s.matSessEG} SEMANAS\n\n`;
+                msg += `INDICACIONES:\n${(s.matSessIndications || 'SIN INDICACIONES').toUpperCase()}\n\n`;
+                msg += `EXAMENES:\n${(s.matSessLabs || 'SIN EXAMENES SOLICITADOS').toUpperCase()}\n\n`;
+                msg += `EDUCACION ENTREGADA:\n${(s.matSessEducation || 'SIN REGISTRO').toUpperCase()}\n\n`;
+                if(s.matSessReferral) msg += `DERIVACION:\n${s.matSessReferral.toUpperCase()}\n\n`;
+                if(s.matSessNextControl) msg += `PROXIMO CONTROL: ${new Date(s.matSessNextControl).toLocaleDateString()}\n\n`;
+                msg += `SALUDOS CORDIALES,\n${appData.config.name.toUpperCase()}\n${appData.config.specialty.toUpperCase()}`;
+                document.getElementById('whatsappPreview').value = msg;
+                return;
+            }
+
+            msg += `HOLA ${p.parent.toUpperCase()}, LE ESCRIBO PARA CONTARLE SOBRE LA SESION DE HOY DE ${p.name.toUpperCase()}.\n\n`;
             msg += `FECHA: ${new Date(s.date).toLocaleDateString()}\n`;
             msg += `SESION N: ${s.number}\n\n`;
             
@@ -2022,7 +2428,7 @@
             let y = margin;
             doc.setFont('helvetica','bold');
             doc.setFontSize(18);
-            doc.text('Informe Clínico - Registro Terapéutico', margin, y);
+            doc.text(isMatron() ? 'Ficha Clínica - Matronería' : 'Informe Clínico - Registro Terapéutico', margin, y);
             y += 24;
             doc.setFontSize(12);
             doc.setFont('helvetica','normal');
@@ -2032,10 +2438,12 @@
             y += 16;
             doc.text(`Profesional: ${appData.config.name} | Especialidad: ${appData.config.specialty}`, margin, y);
             y += 24;
-            const infoRows = [
-                ['Diagnóstico', p.diagnosis || '-'],
-                ['Antecedentes', p.background || '-'],
-            ];
+            const infoRows = isMatron()
+                ? [['Antecedentes relevantes', p.background || '-']]
+                : [
+                    ['Diagnóstico', p.diagnosis || '-'],
+                    ['Antecedentes', p.background || '-'],
+                ];
 
             // Fix for Psychology PDF export
             if(appData.config.specialty === 'Psicólogo/a') {
@@ -2043,6 +2451,21 @@
                 infoRows.push(['Antecedentes Psicológicos', p.psychHistory || '-']);
                 infoRows.push(['Diagnóstico DSM-5', p.psychDiagnosis || '-']);
                 infoRows.push(['Enfoque Terapéutico', p.psychApproach || '-']);
+            }
+
+            if(isMatron()) {
+                infoRows.unshift(['Motivo de consulta', p.matReason || '-']);
+                infoRows.push(['Menarquia', p.matMenarche || '-']);
+                infoRows.push(['Ciclo menstrual', p.matCycle || '-']);
+                infoRows.push(['FUR', p.matFUR || '-']);
+                infoRows.push(['Inicio actividad sexual', p.matIVSA || '-']);
+                infoRows.push(['Fórmula obstétrica', `G${p.matGestas || 0} P${p.matPartos || 0} C${p.matCesareas || 0} A${p.matAbortos || 0}`]);
+                infoRows.push(['Método anticonceptivo', p.matMAC || '-']);
+                infoRows.push(['Último PAP', `${p.matPapDate || '-'} | ${p.matPapResult || '-'}`]);
+                infoRows.push(['Última mamografía', `${p.matMammoDate || '-'} | ${p.matMammoResult || '-'}`]);
+                infoRows.push(['Embarazo actual', p.matPregnant === 'si' ? 'Sí' : 'No']);
+                infoRows.push(['FPP', p.matFPP || '-']);
+                infoRows.push(['Riesgo obstétrico', p.matRisk || '-']);
             }
 
             doc.autoTable({
@@ -2054,7 +2477,7 @@
             });
             y = doc.lastAutoTable.finalY + 20;
             doc.setFont('helvetica','bold');
-            doc.text('Plan de Tratamiento', margin, y);
+            doc.text(isMatron() ? 'Plan de Manejo' : 'Plan de Tratamiento', margin, y);
             y += 14;
             doc.setFont('helvetica','normal');
             const general = p.generalObj || '-';
@@ -2073,24 +2496,44 @@
                 y = doc.lastAutoTable.finalY + 20;
             }
             doc.setFont('helvetica','bold');
-            doc.text('Sesiones', margin, y);
+            doc.text(isMatron() ? 'Consultas y controles' : 'Sesiones', margin, y);
             y += 6;
-            const sessionRows = (p.sessions || []).map(s => [
-                new Date(s.date).toLocaleDateString(),
-                s.number,
-                (appData.config.specialty === 'Psicólogo/a' ? (s.psychSessionNote || s.work) : s.work) || '-',
-                s.achievements || '-',
-                s.difficulties || '-',
-                (appData.config.specialty === 'Psicólogo/a' ? (s.psychHomework || s.homework) : s.homework) || '-'
-            ]);
-            doc.autoTable({
-                startY: y + 8,
-                head: [['Fecha','N°','Trabajo','Logros','Dificultades','Actividades']],
-                body: sessionRows,
-                styles: { fontSize: 9, cellPadding: 5 },
-                headStyles: { fillColor: [129,236,236] },
-                columnStyles: { 2: { cellWidth: 120 }, 3: { cellWidth: 120 }, 4: { cellWidth: 120 }, 5: { cellWidth: 120 } }
-            });
+            if(isMatron()) {
+                const controlRows = (p.sessions || []).map(s => [
+                    new Date(s.date).toLocaleDateString(),
+                    sessionTypeLabel(s.matSessType),
+                    s.matSessEG || '-',
+                    [s.matSessWeight ? `Peso ${s.matSessWeight}` : '', s.matSessBP ? `PA ${s.matSessBP}` : '', s.matSessAU ? `AU ${s.matSessAU}` : '', s.matSessLCF ? `LCF ${s.matSessLCF}` : ''].filter(Boolean).join(' | ') || '-',
+                    s.matSessFindings || '-',
+                    s.matSessIndications || '-',
+                    s.matSessNextControl ? new Date(s.matSessNextControl).toLocaleDateString() : '-'
+                ]);
+                doc.autoTable({
+                    startY: y + 8,
+                    head: [['Fecha','Tipo','EG','Signos','Hallazgos','Indicaciones','Próximo control']],
+                    body: controlRows,
+                    styles: { fontSize: 8, cellPadding: 4 },
+                    headStyles: { fillColor: [129,236,236] },
+                    columnStyles: { 4: { cellWidth: 110 }, 5: { cellWidth: 110 } }
+                });
+            } else {
+                const sessionRows = (p.sessions || []).map(s => [
+                    new Date(s.date).toLocaleDateString(),
+                    s.number,
+                    (appData.config.specialty === 'Psicólogo/a' ? (s.psychSessionNote || s.work) : s.work) || '-',
+                    s.achievements || '-',
+                    s.difficulties || '-',
+                    (appData.config.specialty === 'Psicólogo/a' ? (s.psychHomework || s.homework) : s.homework) || '-'
+                ]);
+                doc.autoTable({
+                    startY: y + 8,
+                    head: [['Fecha','N°','Trabajo','Logros','Dificultades','Actividades']],
+                    body: sessionRows,
+                    styles: { fontSize: 9, cellPadding: 5 },
+                    headStyles: { fillColor: [129,236,236] },
+                    columnStyles: { 2: { cellWidth: 120 }, 3: { cellWidth: 120 }, 4: { cellWidth: 120 }, 5: { cellWidth: 120 } }
+                });
+            }
             y = doc.lastAutoTable.finalY + 20;
             doc.setFont('helvetica','bold');
             doc.text('Agenda', margin, y);
