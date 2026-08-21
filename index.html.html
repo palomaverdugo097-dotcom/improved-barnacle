@@ -1539,7 +1539,7 @@
         function estimateFPP(furString) {
             if(!furString) return '';
             const fur = parseYMD(furString);
-            if(isNaN(fur)) return '';
+            if(isNaN(fur) || fur.getFullYear() < 1900) return '';
             fur.setDate(fur.getDate() + 280);
             return `${fur.getFullYear()}-${String(fur.getMonth()+1).padStart(2,'0')}-${String(fur.getDate()).padStart(2,'0')}`;
         }
@@ -1552,6 +1552,9 @@
             if(days < 0 || days > 320) return '';
             return `${Math.floor(days/7)}+${days%7}`;
         }
+
+        // Se marca cuando la usuaria escribe la FPP a mano, para no sobrescribirla
+        let matFPPEdited = false;
 
         function updateGestationalInfo() {
             const info = document.getElementById('matEGInfo');
@@ -1822,10 +1825,12 @@
                 showToast('Objetivos guardados', 'success');
             });
 
+            document.getElementById('matFPP').addEventListener('input', () => { matFPPEdited = true; });
+
             document.getElementById('matFUR').addEventListener('change', () => {
                 const fpp = document.getElementById('matFPP');
                 const estimated = estimateFPP(document.getElementById('matFUR').value);
-                if(estimated && !fpp.value) fpp.value = estimated;
+                if(estimated && !matFPPEdited) fpp.value = estimated;
                 updateGestationalInfo();
             });
 
@@ -2060,6 +2065,7 @@
 
             // Matron Fill
             MATRON_CLINICAL_FIELDS.forEach(id => { document.getElementById(id).value = p[id] || ''; });
+            matFPPEdited = !!p.matFPP && p.matFPP !== estimateFPP(p.matFUR);
             updateGestationalInfo();
 
             // Objectives
